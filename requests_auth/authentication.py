@@ -1075,8 +1075,8 @@ class QueryApiKey(requests.auth.AuthBase, SupportMultiAuth):
         self.query_parameter_name = query_parameter_name or "api_key"
 
     def __call__(self, r):
-        r.url = _add_parameters(r.url, {self.query_parameter_name: self.api_key})
-        return r
+        """TODO: Implement this function"""
+        pass
 
 
 class Basic(requests.auth.HTTPBasicAuth, SupportMultiAuth):
