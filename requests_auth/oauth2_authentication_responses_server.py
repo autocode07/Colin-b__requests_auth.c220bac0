@@ -25,10 +25,10 @@ class OAuth2ResponseHandler(BaseHTTPRequestHandler):
             if self.server.grant_details.name in args or args.pop(
                 "requests_auth_redirect", None
             ):
-                self._parse_grant(args)
-            else:
                 logger.debug("Send anchor grant as query parameter.")
                 self.send_html(self.fragment_redirect_page())
+            else:
+                self._parse_grant(args)
         except Exception as e:
             self.server.request_error = e
             logger.exception("Unable to properly perform authentication.")
