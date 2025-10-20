@@ -214,58 +214,6 @@ class OAuth2ClientCredentials(requests.auth.AuthBase, SupportMultiAuth):
     More details can be found in https://tools.ietf.org/html/rfc6749#section-4.4
     """
 
-    def __init__(self, token_url: str, client_id: str, client_secret: str, **kwargs):
-        """
-        :param token_url: OAuth 2 token URL.
-        :param client_id: Resource owner user name.
-        :param client_secret: Resource owner password.
-        :param timeout: Maximum amount of seconds to wait for a token to be received once requested.
-        Wait for 1 minute by default.
-        :param header_name: Name of the header field used to send token.
-        Token will be sent in Authorization header field by default.
-        :param header_value: Format used to send the token value.
-        "{token}" must be present as it will be replaced by the actual token.
-        Token will be sent as "Bearer {token}" by default.
-        :param scope: Scope parameter sent to token URL as body. Can also be a list of scopes. Not sent by default.
-        :param token_field_name: Field name containing the token. access_token by default.
-        :param kwargs: all additional authorization parameters that should be put as query parameter in the token URL.
-        """
-        self.token_url = token_url
-        if not self.token_url:
-            raise Exception("Token URL is mandatory.")
-        self.client_id = client_id
-        if not self.client_id:
-            raise Exception("client_id is mandatory.")
-        self.client_secret = client_secret
-        if not self.client_secret:
-            raise Exception("client_secret is mandatory.")
-        self.kwargs = kwargs
-
-        extra_parameters = dict(kwargs)
-        self.header_name = extra_parameters.pop("header_name", None) or "Authorization"
-        self.header_value = (
-            extra_parameters.pop("header_value", None) or "Bearer {token}"
-        )
-        if "{token}" not in self.header_value:
-            raise Exception("header_value parameter must contains {token}.")
-
-        self.token_field_name = (
-            extra_parameters.pop("token_field_name", None) or "access_token"
-        )
-
-        # Time is expressed in seconds
-        self.timeout = int(extra_parameters.pop("timeout", None) or 60)
-
-        # As described in https://tools.ietf.org/html/rfc6749#section-4.4.2
-        self.data = {"grant_type": "client_credentials"}
-        scope = extra_parameters.pop("scope", None)
-        if scope:
-            self.data["scope"] = " ".join(scope) if isinstance(scope, list) else scope
-        self.data.update(extra_parameters)
-
-        all_parameters_in_url = _add_parameters(self.token_url, self.data)
-        self.state = sha512(all_parameters_in_url.encode("unicode_escape")).hexdigest()
-
     def __call__(self, r):
         token = OAuth2.token_cache.get_token(self.state, self.request_new_token)
         r.headers[self.header_name] = self.header_value.format(token=token)
