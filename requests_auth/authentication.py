@@ -1130,6 +1130,7 @@ class _MultiAuth(requests.auth.AuthBase):
     """Authentication using multiple authentication methods."""
 
     def __init__(self, *authentication_modes):
+        """TODO: Implement this function"""
         self.authentication_modes = authentication_modes
 
     def __call__(self, r):
