@@ -296,6 +296,11 @@ class OAuth2AuthorizationCode(requests.auth.AuthBase, SupportMultiAuth, BrowserA
     More details can be found in https://tools.ietf.org/html/rfc6749#section-4.1
     """
 
+    def __call__(self, r):
+        token = OAuth2.token_cache.get_token(self.state, self.request_new_token)
+        r.headers[self.header_name] = self.header_value.format(token=token)
+        return r
+
     def __init__(self, authorization_url: str, token_url: str, **kwargs):
         """
         :param authorization_url: OAuth 2 authorization URL.
@@ -393,11 +398,6 @@ class OAuth2AuthorizationCode(requests.auth.AuthBase, SupportMultiAuth, BrowserA
             "redirect_uri": self.redirect_uri,
         }
         self.token_data.update(kwargs)
-
-    def __call__(self, r):
-        token = OAuth2.token_cache.get_token(self.state, self.request_new_token)
-        r.headers[self.header_name] = self.header_value.format(token=token)
-        return r
 
     def request_new_token(self):
         # Request code
