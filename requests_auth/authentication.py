@@ -484,18 +484,23 @@ class OAuth2AuthorizationCodePKCE(
 
         # As described in https://tools.ietf.org/html/rfc6749#section-4.1.2
         code_field_name = kwargs.pop("code_field_name", "code")
-        authorization_url_without_response_type, response_type = _pop_parameter(
-            self.authorization_url, "response_type"
-        )
-        if response_type:
+        if _get_query_parameter(self.authorization_url, "response_type"):
             # Ensure provided value will not be overridden
-            kwargs["response_type"] = response_type
+            kwargs.pop("response_type", None)
         else:
             # As described in https://tools.ietf.org/html/rfc6749#section-4.1.1
             kwargs.setdefault("response_type", "code")
 
+        # Generate PKCE parameters
+        self.code_verifier = self.generate_code_verifier()
+        code_challenge = self.generate_code_challenge(self.code_verifier)
+    
+        # Add PKCE parameters to authorization request
+        kwargs["code_challenge"] = code_challenge.decode('ascii')
+        kwargs["code_challenge_method"] = "S256"
+
         authorization_url_without_nonce = _add_parameters(
-            authorization_url_without_response_type, kwargs
+            self.authorization_url, kwargs
         )
         authorization_url_without_nonce, nonce = _pop_parameter(
             authorization_url_without_nonce, "nonce"
@@ -509,15 +514,6 @@ class OAuth2AuthorizationCodePKCE(
         }
         if nonce:
             custom_code_parameters["nonce"] = nonce
-
-        # generate PKCE code verifier and challenge
-        code_verifier = self.generate_code_verifier()
-        code_challenge = self.generate_code_challenge(code_verifier)
-
-        # add code challenge parameters to the authorization_url request
-        custom_code_parameters["code_challenge"] = code_challenge
-        custom_code_parameters["code_challenge_method"] = "S256"
-
         code_grant_url = _add_parameters(
             authorization_url_without_nonce, custom_code_parameters
         )
@@ -531,13 +527,16 @@ class OAuth2AuthorizationCodePKCE(
         )
 
         # As described in https://tools.ietf.org/html/rfc6749#section-4.1.3
-        # include the PKCE code verifier used in the second part of the flow
         self.token_data = {
-            "code_verifier": code_verifier,
             "grant_type": "authorization_code",
             "redirect_uri": self.redirect_uri,
+            "code_verifier": self.code_verifier.decode('ascii'),
         }
-        self.token_data.update(kwargs)
+        # Remove PKCE parameters from token data as they're only for authorization
+        token_kwargs = dict(kwargs)
+        token_kwargs.pop("code_challenge", None)
+        token_kwargs.pop("code_challenge_method", None)
+        self.token_data.update(token_kwargs)
 
     def __call__(self, r):
         token = OAuth2.token_cache.get_token(self.state, self.request_new_token)
