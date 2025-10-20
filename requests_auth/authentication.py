@@ -477,8 +477,6 @@ class OAuth2AuthorizationCodePKCE(
 
         self.header_name = kwargs.pop("header_name", None) or "Authorization"
         self.header_value = kwargs.pop("header_value", None) or "Bearer {token}"
-        if "{token}" not in self.header_value:
-            raise Exception("header_value parameter must contains {token}.")
 
         self.token_field_name = kwargs.pop("token_field_name", None) or "access_token"
 
@@ -507,8 +505,6 @@ class OAuth2AuthorizationCodePKCE(
             "state": self.state,
             "redirect_uri": self.redirect_uri,
         }
-        if nonce:
-            custom_code_parameters["nonce"] = nonce
 
         # generate PKCE code verifier and challenge
         code_verifier = self.generate_code_verifier()
