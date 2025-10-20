@@ -214,6 +214,23 @@ class OAuth2ClientCredentials(requests.auth.AuthBase, SupportMultiAuth):
     More details can be found in https://tools.ietf.org/html/rfc6749#section-4.4
     """
 
+    def __call__(self, r):
+        token = OAuth2.token_cache.get_token(self.state, self.request_new_token)
+        r.headers[self.header_name] = self.header_value.format(token=token)
+        return r
+
+    def request_new_token(self) -> tuple:
+        # As described in https://tools.ietf.org/html/rfc6749#section-4.4.3
+        token, expires_in = request_new_grant_with_post(
+            self.token_url,
+            self.data,
+            self.token_field_name,
+            self.timeout,
+            auth=(self.client_id, self.client_secret),
+        )
+        # Handle both Access and Bearer tokens
+        return (self.state, token, expires_in) if expires_in else (self.state, token)
+
     def __init__(self, token_url: str, client_id: str, client_secret: str, **kwargs):
         """
         :param token_url: OAuth 2 token URL.
@@ -265,23 +282,6 @@ class OAuth2ClientCredentials(requests.auth.AuthBase, SupportMultiAuth):
 
         all_parameters_in_url = _add_parameters(self.token_url, self.data)
         self.state = sha512(all_parameters_in_url.encode("unicode_escape")).hexdigest()
-
-    def __call__(self, r):
-        token = OAuth2.token_cache.get_token(self.state, self.request_new_token)
-        r.headers[self.header_name] = self.header_value.format(token=token)
-        return r
-
-    def request_new_token(self) -> tuple:
-        # As described in https://tools.ietf.org/html/rfc6749#section-4.4.3
-        token, expires_in = request_new_grant_with_post(
-            self.token_url,
-            self.data,
-            self.token_field_name,
-            self.timeout,
-            auth=(self.client_id, self.client_secret),
-        )
-        # Handle both Access and Bearer tokens
-        return (self.state, token, expires_in) if expires_in else (self.state, token)
 
 
 class OAuth2AuthorizationCode(requests.auth.AuthBase, SupportMultiAuth, BrowserAuth):
