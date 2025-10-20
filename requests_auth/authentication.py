@@ -488,11 +488,11 @@ class OAuth2AuthorizationCodePKCE(
             self.authorization_url, "response_type"
         )
         if response_type:
-            # Ensure provided value will not be overridden
-            kwargs["response_type"] = response_type
-        else:
             # As described in https://tools.ietf.org/html/rfc6749#section-4.1.1
             kwargs.setdefault("response_type", "code")
+        else:
+            # Ensure provided value will not be overridden
+            kwargs["response_type"] = response_type
 
         authorization_url_without_nonce = _add_parameters(
             authorization_url_without_response_type, kwargs
