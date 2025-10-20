@@ -154,25 +154,16 @@ class OAuth2ResourceOwnerPasswordCredentials(requests.auth.AuthBase, SupportMult
         self.username = username
         if not self.username:
             raise Exception("User name is mandatory.")
-        self.password = password
         if not self.password:
             raise Exception("Password is mandatory.")
         self.kwargs = kwargs
-
-        extra_parameters = dict(kwargs)
         self.header_name = extra_parameters.pop("header_name", None) or "Authorization"
-        self.header_value = (
-            extra_parameters.pop("header_value", None) or "Bearer {token}"
-        )
         if "{token}" not in self.header_value:
             raise Exception("header_value parameter must contains {token}.")
 
         self.token_field_name = (
             extra_parameters.pop("token_field_name", None) or "access_token"
         )
-
-        # Time is expressed in seconds
-        self.timeout = int(extra_parameters.pop("timeout", None) or 60)
 
         # As described in https://tools.ietf.org/html/rfc6749#section-4.3.2
         self.data = {
