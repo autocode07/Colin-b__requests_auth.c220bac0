@@ -93,7 +93,8 @@ class SupportMultiAuth:
 
 
 class BrowserAuth:
-    def __init__(self, kwargs):
+
+    def __init__(self, **kwargs):
         """
         :param redirect_uri_endpoint: Custom endpoint that will be used as redirect_uri the following way:
         http://localhost:<redirect_uri_port>/<redirect_uri_endpoint>. Default value is to redirect on / (root).
@@ -108,20 +109,11 @@ class BrowserAuth:
         this is the maximum amount of milliseconds the failure page will be displayed in your browser.
         Display the page for 5 seconds by default.
         """
-        redirect_uri_endpoint = kwargs.pop("redirect_uri_endpoint", None) or ""
-        self.redirect_uri_port = int(kwargs.pop("redirect_uri_port", None) or 5000)
-        self.redirect_uri = (
-            f"http://localhost:{self.redirect_uri_port}/{redirect_uri_endpoint}"
-        )
-
-        # Time is expressed in seconds
-        self.timeout = float(kwargs.pop("timeout", None) or 60)
-        # Time is expressed in milliseconds
-        self.success_display_time = int(kwargs.pop("success_display_time", None) or 1)
-        # Time is expressed in milliseconds
-        self.failure_display_time = int(
-            kwargs.pop("failure_display_time", None) or 5000
-        )
+        self.redirect_uri_endpoint = kwargs.get('redirect_uri_endpoint', '/')
+        self.redirect_uri_port = kwargs.get('redirect_uri_port', 5000)
+        self.timeout = kwargs.get('timeout', 60)
+        self.success_display_time = kwargs.get('success_display_time', 1)
+        self.failure_display_time = kwargs.get('failure_display_time', 5000)
 
 
 class OAuth2ResourceOwnerPasswordCredentials(requests.auth.AuthBase, SupportMultiAuth):
