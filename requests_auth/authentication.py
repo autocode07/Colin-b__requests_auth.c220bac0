@@ -420,7 +420,7 @@ class OAuth2AuthorizationCode(requests.auth.AuthBase, SupportMultiAuth, BrowserA
 
 
 class OAuth2AuthorizationCodePKCE(
-    requests.auth.AuthBase, SupportMultiAuth, BrowserAuth
+    requests.auth.AuthBase, SupportMultiAuth, 
 ):
     """
     Proof Key for Code Exchange
